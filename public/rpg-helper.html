@@ -1,0 +1,866 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>⚔️ Taverna RPG</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@400;700&family=Crimson+Pro:ital,wght@0,300;0,400;0,600;1,300;1,400&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0d0a07;--gold:#c8952a;--gold-light:#f0c060;--gold-dim:#7a5a18;--red:#8b1a1a;--red-light:#c44;--text:#e8d9b0;--text-dim:#8a7a5a;--border:#3a2d18;--panel:#130f08;--green:#2a7a2a;--green-light:#5a5;}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Crimson Pro',serif;background:var(--bg);color:var(--text);min-height:100vh;background-image:radial-gradient(ellipse at 20% 50%,rgba(200,149,42,.04) 0%,transparent 50%),radial-gradient(ellipse at 80% 20%,rgba(139,26,26,.06) 0%,transparent 40%);}
+.screen{display:none;}.screen.ativo{display:flex;}
+/* AUTH */
+#tela-auth{align-items:center;justify-content:center;min-height:100vh;padding:1.5rem;}
+.auth-box{background:var(--panel);border:1px solid var(--border);padding:2.2rem 2rem;width:100%;max-width:400px;}
+.auth-titulo{font-family:'Cinzel Decorative',cursive;font-size:1.7rem;color:var(--gold-light);text-shadow:0 0 20px rgba(200,149,42,.4);text-align:center;margin-bottom:.3rem;}
+.auth-sub{color:var(--text-dim);font-style:italic;text-align:center;margin-bottom:1.8rem;font-size:.95rem;}
+.auth-tabs{display:flex;margin-bottom:1.5rem;border-bottom:1px solid var(--border);}
+.auth-tab{flex:1;padding:.6rem;background:transparent;border:none;color:var(--text-dim);cursor:pointer;font-family:'Cinzel Decorative',cursive;font-size:.65rem;letter-spacing:.1em;text-transform:uppercase;transition:all .2s;border-bottom:2px solid transparent;margin-bottom:-1px;}
+.auth-tab.ativo{color:var(--gold-light);border-bottom-color:var(--gold);}
+.auth-form{display:none;}.auth-form.ativo{display:block;}
+.campo{margin-bottom:.85rem;}
+.campo label{display:block;font-size:.68rem;letter-spacing:.1em;text-transform:uppercase;color:var(--text-dim);margin-bottom:.28rem;}
+.campo input{width:100%;background:var(--bg);border:1px solid var(--border);color:var(--text);font-family:'Crimson Pro',serif;font-size:1rem;padding:.48rem .72rem;outline:none;transition:border-color .2s;}
+.campo input:focus{border-color:var(--gold-dim);}
+.btn-primary{width:100%;padding:.72rem;font-family:'Cinzel Decorative',cursive;font-size:.7rem;letter-spacing:.1em;background:transparent;border:1px solid var(--gold);color:var(--gold-light);cursor:pointer;transition:all .2s;text-transform:uppercase;margin-top:.3rem;}
+.btn-primary:hover{background:rgba(200,149,42,.12);box-shadow:0 0 12px rgba(200,149,42,.2);}
+.msg-erro{color:var(--red-light);font-size:.84rem;margin-top:.65rem;min-height:1.1em;}
+/* LOBBY */
+#tela-lobby{align-items:center;justify-content:center;min-height:100vh;padding:1.5rem;flex-direction:column;}
+.lobby-header{text-align:center;margin-bottom:1.8rem;}
+.lobby-header h1{font-family:'Cinzel Decorative',cursive;font-size:clamp(1.4rem,4vw,2rem);color:var(--gold-light);text-shadow:0 0 20px rgba(200,149,42,.35);}
+.lobby-header p{color:var(--text-dim);font-style:italic;margin-top:.3rem;}
+.lobby-user{display:flex;align-items:center;gap:.8rem;margin-top:.6rem;justify-content:center;}
+.lobby-user span{font-size:.85rem;color:var(--text-dim);}
+.lobby-user strong{color:var(--gold);}
+.sair-btn{font-size:.63rem;padding:.25rem .6rem;background:transparent;border:1px solid var(--border);color:var(--text-dim);cursor:pointer;font-family:'Cinzel Decorative',cursive;transition:all .15s;}
+.sair-btn:hover{border-color:var(--red);color:var(--red-light);}
+.lobby-grid{display:grid;grid-template-columns:1fr 1fr;gap:1rem;width:100%;max-width:560px;margin-bottom:1.5rem;}
+.lobby-card{background:var(--panel);border:1px solid var(--border);padding:1.4rem;cursor:pointer;transition:all .2s;text-align:center;}
+.lobby-card:hover{border-color:var(--gold);background:rgba(200,149,42,.05);}
+.lobby-card .icone{font-size:2rem;display:block;margin-bottom:.5rem;}
+.lobby-card .label{font-family:'Cinzel Decorative',cursive;font-size:.68rem;letter-spacing:.1em;text-transform:uppercase;color:var(--gold);}
+.lobby-card .desc{font-size:.82rem;color:var(--text-dim);font-style:italic;margin-top:.3rem;}
+.lobby-form{background:var(--panel);border:1px solid var(--border);padding:1.4rem;width:100%;max-width:560px;display:none;}
+.lobby-form.ativo{display:block;animation:fadeIn .25s ease;}
+.form-titulo{font-family:'Cinzel Decorative',cursive;font-size:.7rem;letter-spacing:.12em;color:var(--gold);text-transform:uppercase;margin-bottom:1rem;padding-bottom:.45rem;border-bottom:1px solid var(--border);}
+/* MINHAS SALAS */
+.minhas-salas{width:100%;max-width:560px;}
+.minhas-salas h3{font-family:'Cinzel Decorative',cursive;font-size:.65rem;letter-spacing:.1em;color:var(--text-dim);text-transform:uppercase;margin-bottom:.7rem;}
+.sala-item{display:flex;justify-content:space-between;align-items:center;padding:.6rem .8rem;background:var(--panel);border:1px solid var(--border);margin-bottom:.4rem;cursor:pointer;transition:all .15s;}
+.sala-item:hover{border-color:var(--gold-dim);}
+.sala-item-nome{font-size:.95rem;color:var(--text);}
+.sala-item-info{font-size:.75rem;color:var(--text-dim);}
+.sala-item-badge{font-family:'Cinzel Decorative',cursive;font-size:.58rem;padding:.15rem .4rem;border:1px solid;}
+.badge-mestre{border-color:var(--gold);color:var(--gold);}
+.badge-jogador{border-color:var(--text-dim);color:var(--text-dim);}
+/* APP */
+#app{display:none;flex-direction:column;min-height:100vh;}
+#app.ativo{display:flex;}
+header{text-align:center;padding:1.1rem 1rem .6rem;border-bottom:1px solid var(--border);background:linear-gradient(to bottom,rgba(200,149,42,.06),transparent);position:relative;}
+header h1{font-family:'Cinzel Decorative',cursive;font-size:clamp(.95rem,2.8vw,1.6rem);color:var(--gold-light);}
+.header-info{display:flex;align-items:center;justify-content:center;gap:.7rem;margin-top:.3rem;flex-wrap:wrap;}
+.badge{font-size:.65rem;padding:.18rem .55rem;border:1px solid;font-family:'Cinzel Decorative',cursive;letter-spacing:.06em;}
+.badge.mestre{border-color:var(--gold);color:var(--gold);}
+.badge.jogador{border-color:var(--text-dim);color:var(--text-dim);}
+nav{display:flex;justify-content:center;gap:.32rem;padding:.55rem;flex-wrap:wrap;}
+nav button{font-family:'Cinzel Decorative',cursive;font-size:.58rem;padding:.38rem .78rem;background:transparent;border:1px solid var(--gold-dim);color:var(--text-dim);cursor:pointer;letter-spacing:.08em;transition:all .2s;text-transform:uppercase;}
+nav button:hover,nav button.active{border-color:var(--gold);color:var(--gold-light);background:rgba(200,149,42,.08);}
+.tab{display:none;padding:1.1rem;max-width:900px;margin:0 auto;width:100%;}
+.tab.active{display:block;animation:fadeIn .3s ease;}
+@keyframes fadeIn{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+.section-title{font-family:'Cinzel Decorative',cursive;font-size:.63rem;letter-spacing:.12em;color:var(--text-dim);text-transform:uppercase;margin-bottom:.85rem;padding-bottom:.4rem;border-bottom:1px solid var(--border);}
+/* DADOS */
+.dice-grid{display:flex;flex-wrap:wrap;gap:.7rem;justify-content:center;margin-bottom:1.3rem;}
+.die-btn{width:64px;height:64px;background:var(--panel);border:1px solid var(--border);color:var(--gold);font-family:'Cinzel Decorative',cursive;font-size:.76rem;cursor:pointer;transition:all .15s;clip-path:polygon(50% 0%,100% 25%,100% 75%,50% 100%,0% 75%,0% 25%);display:flex;align-items:center;justify-content:center;}
+.die-btn:hover{background:rgba(200,149,42,.15);transform:scale(1.08);}
+.dice-controls{display:flex;gap:.85rem;align-items:center;justify-content:center;margin-bottom:1rem;flex-wrap:wrap;}
+.dice-controls label{color:var(--text-dim);font-style:italic;}
+.dice-controls input{width:50px;padding:.3rem;background:var(--panel);border:1px solid var(--border);color:var(--gold-light);font-family:'Crimson Pro',serif;font-size:.92rem;text-align:center;}
+.roll-result{text-align:center;padding:.95rem;border:1px solid var(--border);background:var(--panel);min-height:82px;}
+.dice-sum{font-family:'Cinzel Decorative',cursive;font-size:2.4rem;color:var(--gold-light);text-shadow:0 0 12px rgba(200,149,42,.5);line-height:1;}
+.dice-label{color:var(--text-dim);font-size:.76rem;margin-bottom:.32rem;}
+.dice-break{color:var(--text-dim);font-style:italic;margin-top:.32rem;font-size:.8rem;}
+.history-list{margin-top:.9rem;border-top:1px solid var(--border);padding-top:.7rem;max-height:140px;overflow-y:auto;}
+.history-list h3{font-family:'Cinzel Decorative',cursive;font-size:.58rem;color:var(--text-dim);letter-spacing:.1em;margin-bottom:.45rem;}
+.hist-item{display:flex;justify-content:space-between;padding:.24rem 0;border-bottom:1px solid rgba(58,45,24,.4);font-size:.79rem;color:var(--text-dim);}
+.hist-item span:last-child{color:var(--gold);font-weight:600;}
+/* PERSONAGEM */
+.char-form{display:grid;gap:.75rem;}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:.75rem;}
+.field label{display:block;font-size:.66rem;letter-spacing:.1em;text-transform:uppercase;color:var(--text-dim);margin-bottom:.28rem;}
+.field input,.field select,.field textarea{width:100%;background:var(--panel);border:1px solid var(--border);color:var(--text);font-family:'Crimson Pro',serif;font-size:.95rem;padding:.44rem .68rem;outline:none;transition:border-color .2s;}
+.field input:focus,.field textarea:focus{border-color:var(--gold-dim);}
+.field select option{background:#1a1409;}
+.field textarea{resize:vertical;min-height:56px;}
+.attrs-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:.55rem;margin:.28rem 0;}
+.attr-box{background:var(--panel);border:1px solid var(--border);padding:.58rem;text-align:center;}
+.attr-box label{display:block;font-size:.58rem;letter-spacing:.12em;text-transform:uppercase;color:var(--text-dim);margin-bottom:.25rem;}
+.attr-val{font-family:'Cinzel Decorative',cursive;font-size:1.35rem;color:var(--gold-light);line-height:1;}
+.attr-mod{font-size:.7rem;color:var(--text-dim);margin-top:.1rem;}
+.attr-controls{display:flex;gap:.24rem;justify-content:center;margin-top:.34rem;}
+.attr-controls button{width:21px;height:21px;background:var(--border);border:none;color:var(--gold);cursor:pointer;font-size:.84rem;transition:background .15s;}
+.attr-controls button:hover{background:var(--gold-dim);}
+.btn-row{display:flex;gap:.6rem;flex-wrap:wrap;justify-content:flex-end;align-items:center;}
+.save-btn,.roll-attrs-btn,.clear-btn,.danger-btn{font-family:'Cinzel Decorative',cursive;font-size:.6rem;letter-spacing:.08em;padding:.48rem .95rem;cursor:pointer;border:1px solid var(--gold-dim);background:transparent;color:var(--gold);transition:all .2s;text-transform:uppercase;}
+.save-btn:hover,.roll-attrs-btn:hover{background:rgba(200,149,42,.12);border-color:var(--gold);color:var(--gold-light);}
+.clear-btn,.danger-btn{border-color:var(--red);color:var(--red-light);}
+.clear-btn:hover,.danger-btn:hover{background:rgba(139,26,26,.12);}
+.save-status{font-size:.7rem;color:var(--text-dim);font-style:italic;}
+/* FICHA */
+.char-card{border:1px solid var(--border);background:var(--panel);padding:1.1rem;}
+.char-card h2{font-family:'Cinzel Decorative',cursive;font-size:1.05rem;color:var(--gold-light);margin-bottom:.18rem;}
+.char-meta{color:var(--text-dim);font-style:italic;font-size:.82rem;margin-bottom:.75rem;padding-bottom:.75rem;border-bottom:1px solid var(--border);}
+.stats-display{display:grid;grid-template-columns:repeat(6,1fr);gap:.38rem;margin:.75rem 0;}
+.stat-pill{background:var(--bg);border:1px solid var(--border);padding:.36rem .18rem;text-align:center;}
+.s-name{font-size:.54rem;letter-spacing:.1em;text-transform:uppercase;color:var(--text-dim);}
+.s-val{font-family:'Cinzel Decorative',cursive;font-size:1rem;color:var(--gold);}
+.s-mod{font-size:.62rem;color:var(--text-dim);}
+.no-char{text-align:center;padding:2.5rem;color:var(--text-dim);font-style:italic;}
+/* GRUPO */
+.party-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(245px,1fr));gap:.85rem;}
+.party-card{border:1px solid var(--border);background:var(--panel);padding:.85rem;}
+.party-card h3{font-family:'Cinzel Decorative',cursive;font-size:.84rem;color:var(--gold-light);margin-bottom:.2rem;}
+.p-meta{font-size:.76rem;color:var(--text-dim);font-style:italic;margin-bottom:.45rem;}
+.party-stats{display:flex;gap:.3rem;flex-wrap:wrap;}
+.p-stat{background:var(--bg);border:1px solid var(--border);padding:.18rem .28rem;font-size:.68rem;text-align:center;min-width:32px;}
+.p-stat span{display:block;font-family:'Cinzel Decorative',cursive;font-size:.78rem;color:var(--gold);}
+.card-actions{display:flex;gap:.35rem;margin-top:.55rem;flex-wrap:wrap;}
+.edit-btn{font-size:.62rem;padding:.24rem .55rem;background:transparent;border:1px solid var(--gold-dim);color:var(--gold);cursor:pointer;font-family:'Cinzel Decorative',cursive;transition:all .15s;}
+.edit-btn:hover{background:rgba(200,149,42,.1);}
+.kick-btn{font-size:.62rem;padding:.24rem .55rem;background:transparent;border:1px solid var(--red);color:var(--red-light);cursor:pointer;font-family:'Cinzel Decorative',cursive;transition:all .15s;}
+.kick-btn:hover{background:rgba(139,26,26,.15);}
+.mestre-panel{background:rgba(200,149,42,.03);border:1px solid var(--gold-dim);padding:.9rem;margin-bottom:1rem;}
+.mestre-panel h3{font-family:'Cinzel Decorative',cursive;font-size:.63rem;color:var(--gold);letter-spacing:.1em;margin-bottom:.7rem;}
+.jogador-item{display:flex;justify-content:space-between;align-items:center;padding:.35rem 0;border-bottom:1px solid rgba(58,45,24,.4);}
+.role-badge{font-size:.58rem;padding:.12rem .38rem;border:1px solid;font-family:'Cinzel Decorative',cursive;}
+.role-mestre{border-color:var(--gold);color:var(--gold);}
+.role-jogador{border-color:var(--text-dim);color:var(--text-dim);}
+/* COMBATE */
+.combat-grid{display:grid;grid-template-columns:1fr 1fr;gap:.95rem;}
+.combat-box{background:var(--panel);border:1px solid var(--border);padding:.85rem;}
+.combat-box h3{font-family:'Cinzel Decorative',cursive;font-size:.6rem;color:var(--gold);letter-spacing:.1em;margin-bottom:.75rem;}
+.hp-num{font-family:'Cinzel Decorative',cursive;font-size:2rem;color:var(--red-light);line-height:1;}
+.hp-max-label{color:var(--text-dim);font-size:.82rem;}
+.hp-bar{height:5px;background:var(--border);margin:.55rem 0;}
+.hp-fill{height:100%;transition:width .4s ease;}
+.combat-controls{display:flex;gap:.38rem;flex-wrap:wrap;align-items:center;margin-top:.48rem;}
+.combat-controls input{width:55px;padding:.28rem;background:var(--bg);border:1px solid var(--border);color:var(--gold-light);font-family:'Crimson Pro',serif;font-size:.86rem;text-align:center;}
+.dmg-btn{padding:.28rem .65rem;font-family:'Crimson Pro',serif;font-size:.8rem;font-weight:600;cursor:pointer;border:1px solid;background:transparent;transition:all .15s;}
+.dmg-btn.hurt{border-color:var(--red);color:var(--red-light);}
+.dmg-btn.heal{border-color:var(--green);color:var(--green-light);}
+.dmg-btn.hurt:hover{background:rgba(139,26,26,.15);}
+.dmg-btn.heal:hover{background:rgba(42,122,42,.15);}
+.add-init{display:flex;gap:.32rem;margin-bottom:.55rem;flex-wrap:wrap;}
+.add-init input{flex:1;min-width:62px;padding:.28rem;background:var(--bg);border:1px solid var(--border);color:var(--text);font-family:'Crimson Pro',serif;font-size:.82rem;}
+.add-init button{padding:.28rem .55rem;background:transparent;border:1px solid var(--gold-dim);color:var(--gold);cursor:pointer;font-size:.76rem;transition:all .15s;}
+.add-init button:hover{background:rgba(200,149,42,.1);}
+.initiative-list{max-height:140px;overflow-y:auto;}
+.init-item{display:flex;justify-content:space-between;align-items:center;padding:.26rem 0;border-bottom:1px solid rgba(58,45,24,.4);font-size:.82rem;}
+.init-first{color:var(--gold-light)!important;font-weight:bold;}
+/* NOTAS */
+.notes-area{width:100%;min-height:255px;background:var(--panel);border:1px solid var(--border);color:var(--text);font-family:'Crimson Pro',serif;font-size:.95rem;padding:.85rem;resize:vertical;line-height:1.7;outline:none;}
+.notes-area:focus{border-color:var(--gold-dim);}
+/* MODAL */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.75);display:flex;align-items:center;justify-content:center;z-index:100;padding:1rem;}
+.modal-box{background:var(--panel);border:1px solid var(--gold-dim);padding:1.4rem;width:100%;max-width:500px;max-height:90vh;overflow-y:auto;}
+.modal-box h2{font-family:'Cinzel Decorative',cursive;font-size:.85rem;color:var(--gold-light);margin-bottom:.9rem;padding-bottom:.5rem;border-bottom:1px solid var(--border);}
+.modal-actions{display:flex;gap:.55rem;justify-content:flex-end;margin-top:.9rem;}
+/* MISC */
+::-webkit-scrollbar{width:4px;}::-webkit-scrollbar-track{background:var(--bg);}::-webkit-scrollbar-thumb{background:var(--border);}
+.toast{position:fixed;bottom:1rem;right:1rem;background:var(--panel);border:1px solid var(--gold);color:var(--gold-light);padding:.48rem .85rem;font-family:'Cinzel Decorative',cursive;font-size:.58rem;letter-spacing:.08em;opacity:0;transition:opacity .3s;pointer-events:none;text-transform:uppercase;z-index:200;}
+.toast.show{opacity:1;}
+@keyframes bounce{0%,100%{transform:scale(1)}30%{transform:scale(1.12) rotate(-4deg)}60%{transform:scale(.97) rotate(3deg)}}
+.dice-rolling{animation:bounce .5s ease;}
+@media(max-width:600px){.form-row,.combat-grid,.lobby-grid{grid-template-columns:1fr;}.attrs-grid{grid-template-columns:repeat(2,1fr);}.stats-display{grid-template-columns:repeat(3,1fr);}}
+</style>
+</head>
+<body>
+
+<!-- ══ AUTH ══ -->
+<div id="tela-auth" class="screen ativo">
+  <div class="auth-box">
+    <div class="auth-titulo">⚔ Taverna RPG</div>
+    <div class="auth-sub">Forje sua lenda à mesa</div>
+    <div class="auth-tabs">
+      <button class="auth-tab ativo" onclick="authTab('login')">Entrar</button>
+      <button class="auth-tab" onclick="authTab('cadastro')">Criar Conta</button>
+    </div>
+    <div class="auth-form ativo" id="form-login">
+      <div class="campo"><label>Usuário</label><input type="text" id="login-user" placeholder="Seu usuário..." autocomplete="username"></div>
+      <div class="campo"><label>Senha</label><input type="password" id="login-senha" placeholder="Sua senha..." autocomplete="current-password"></div>
+      <button class="btn-primary" onclick="fazerLogin()">Entrar na Taverna</button>
+      <div class="msg-erro" id="login-erro"></div>
+    </div>
+    <div class="auth-form" id="form-cadastro">
+      <div class="campo"><label>Usuário</label><input type="text" id="cad-user" placeholder="Escolha um usuário..." autocomplete="username"></div>
+      <div class="campo"><label>Senha</label><input type="password" id="cad-senha" placeholder="Crie uma senha..." autocomplete="new-password"></div>
+      <div class="campo"><label>Confirmar Senha</label><input type="password" id="cad-confirm" placeholder="Repita a senha..."></div>
+      <button class="btn-primary" onclick="fazerCadastro()">Criar Conta</button>
+      <div class="msg-erro" id="cad-erro"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ LOBBY ══ -->
+<div id="tela-lobby" class="screen" style="flex-direction:column;">
+  <div class="lobby-header">
+    <h1>⚔ Taverna RPG</h1>
+    <div class="lobby-user">
+      <span>Olá, <strong id="lobby-username"></strong></span>
+      <button class="sair-btn" onclick="fazerLogout()">Sair</button>
+    </div>
+  </div>
+  <div class="lobby-grid">
+    <div class="lobby-card" onclick="mostrarLobbyForm('criar')">
+      <span class="icone">🏰</span>
+      <span class="label">Criar Campanha</span>
+      <span class="desc">Você será o Mestre</span>
+    </div>
+    <div class="lobby-card" onclick="mostrarLobbyForm('entrar')">
+      <span class="icone">⚔</span>
+      <span class="label">Entrar na Sala</span>
+      <span class="desc">Já tem um código</span>
+    </div>
+  </div>
+  <div class="lobby-form" id="lobby-form-criar">
+    <div class="form-titulo">🏰 Nova Campanha</div>
+    <div class="campo"><label>Nome da Campanha</label><input type="text" id="criar-nome" placeholder="Ex: A Caverna do Dragão..."></div>
+    <div class="campo"><label>Senha da Sala</label><input type="password" id="criar-senha" placeholder="Compartilhe com os jogadores..."></div>
+    <button class="btn-primary" onclick="criarSala()">Criar Campanha</button>
+    <div class="msg-erro" id="criar-erro"></div>
+  </div>
+  <div class="lobby-form" id="lobby-form-entrar">
+    <div class="form-titulo">⚔ Entrar na Sala</div>
+    <div class="campo"><label>Código da Sala</label><input type="text" id="entrar-codigo" placeholder="Ex: AB12CD" maxlength="8" style="text-transform:uppercase;letter-spacing:.15em;"></div>
+    <div class="campo"><label>Senha</label><input type="password" id="entrar-senha" placeholder="Senha da campanha..."></div>
+    <button class="btn-primary" onclick="entrarSala()">Entrar na Campanha</button>
+    <div class="msg-erro" id="entrar-erro"></div>
+  </div>
+  <div class="minhas-salas" id="minhas-salas-wrap" style="margin-top:1.2rem;display:none;">
+    <h3>⬤ Suas Campanhas</h3>
+    <div id="minhas-salas-lista"></div>
+  </div>
+</div>
+
+<!-- ══ APP ══ -->
+<div id="app">
+  <header>
+    <h1>⚔ Taverna RPG</h1>
+    <div class="header-info">
+      <span class="badge" id="badge-role"></span>
+      <span style="font-size:.78rem;color:var(--text-dim)" id="badge-sala-nome"></span>
+      <span style="font-size:.72rem;color:var(--text-dim)" id="badge-codigo"></span>
+      <button class="sair-btn" onclick="voltarLobby()">← Lobby</button>
+    </div>
+  </header>
+  <nav>
+    <button class="active" onclick="showTab('dados',this)">🎲 Dados</button>
+    <button onclick="showTab('personagem',this)">📜 Personagem</button>
+    <button onclick="showTab('ficha',this)">🛡 Ficha</button>
+    <button onclick="showTab('grupo',this)">👥 Grupo</button>
+    <button onclick="showTab('combate',this)">⚔ Combate</button>
+    <button onclick="showTab('notas',this)">📖 Notas</button>
+  </nav>
+
+  <div id="tab-dados" class="tab active">
+    <p class="section-title">Rolagem de Dados</p>
+    <div class="dice-grid" id="diceGrid"></div>
+    <div class="dice-controls">
+      <label>Qtd: <input type="number" id="diceQty" value="1" min="1" max="20"></label>
+      <label>Mod: <input type="number" id="diceMod" value="0"></label>
+    </div>
+    <div class="roll-result">
+      <div class="dice-label" id="rollLabel">Selecione um dado</div>
+      <div class="dice-sum" id="rollSum">—</div>
+      <div class="dice-break" id="rollBreak"></div>
+    </div>
+    <div class="history-list"><h3>⬤ Histórico</h3><div id="rollHistory"></div></div>
+  </div>
+
+  <div id="tab-personagem" class="tab">
+    <p class="section-title">Minha Ficha</p>
+    <div class="char-form">
+      <div class="form-row">
+        <div class="field"><label>Nome</label><input type="text" id="charName" placeholder="Nome do herói..."></div>
+        <div class="field"><label>Raça</label><select id="charRace"><option value="">— Escolher —</option><option>Humano</option><option>Elfo</option><option>Anão</option><option>Halfling</option><option>Gnomo</option><option>Meio-Elfo</option><option>Meio-Orc</option><option>Tiefling</option><option>Draconato</option></select></div>
+      </div>
+      <div class="form-row">
+        <div class="field"><label>Classe</label><select id="charClass"><option value="">— Escolher —</option><option>Bárbaro</option><option>Bardo</option><option>Clérigo</option><option>Druida</option><option>Guerreiro</option><option>Ladino</option><option>Mago</option><option>Monge</option><option>Paladino</option><option>Patrulheiro</option><option>Feiticeiro</option><option>Bruxo</option></select></div>
+        <div class="field"><label>Nível</label><input type="number" id="charLevel" value="1" min="1" max="20"></div>
+      </div>
+      <div class="form-row">
+        <div class="field"><label>Background</label><input type="text" id="charBG" placeholder="Ex: Soldado..."></div>
+        <div class="field"><label>Alinhamento</label><select id="charAlign"><option value="">— —</option><option>Leal e Bom</option><option>Neutro e Bom</option><option>Caótico e Bom</option><option>Leal e Neutro</option><option>Neutro</option><option>Caótico e Neutro</option><option>Leal e Mau</option><option>Neutro e Mau</option><option>Caótico e Mau</option></select></div>
+      </div>
+      <div class="field"><label>Idiomas</label><input type="text" id="charLangs" placeholder="Comum, Élfico..."></div>
+      <div>
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:.55rem;">
+          <p style="font-size:.66rem;letter-spacing:.1em;color:var(--text-dim);text-transform:uppercase">Atributos</p>
+          <button class="roll-attrs-btn" onclick="rollAllAttrs()">🎲 Rolar (4d6)</button>
+        </div>
+        <div class="attrs-grid" id="attrsGrid"></div>
+      </div>
+      <div class="field"><label>Traços</label><textarea id="charTraits" placeholder="Como é o seu personagem?"></textarea></div>
+      <div class="btn-row">
+        <span class="save-status" id="save-status"></span>
+        <button class="clear-btn" onclick="clearChar()">✕ Limpar</button>
+        <button class="save-btn" onclick="saveChar()">💾 Salvar</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="tab-ficha" class="tab">
+    <p class="section-title">Ficha do Personagem</p>
+    <div id="charSheet"></div>
+  </div>
+
+  <div id="tab-grupo" class="tab">
+    <div class="mestre-panel" id="painel-mestre" style="display:none">
+      <h3>⚙ Painel do Mestre</h3>
+      <div style="display:flex;gap:.55rem;flex-wrap:wrap;margin-bottom:.75rem;">
+        <button class="save-btn" onclick="loadGrupo()">↻ Atualizar</button>
+        <button class="danger-btn" onclick="encerrarSessao()">🔴 Encerrar Sessão</button>
+      </div>
+      <p style="font-size:.63rem;letter-spacing:.08em;color:var(--text-dim);text-transform:uppercase;margin-bottom:.45rem">Jogadores</p>
+      <div id="jogadores-lista"></div>
+    </div>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:.85rem;">
+      <p class="section-title" style="margin:0">Grupo</p>
+      <button class="roll-attrs-btn" id="btn-att-grupo" onclick="loadGrupo()" style="display:none">↻</button>
+    </div>
+    <div class="party-grid" id="partyGrid">
+      <div style="color:var(--text-dim);font-style:italic;grid-column:1/-1;text-align:center;padding:2rem">Carregando...</div>
+    </div>
+  </div>
+
+  <div id="tab-combate" class="tab">
+    <p class="section-title">Combate</p>
+    <div class="combat-grid">
+      <div class="combat-box">
+        <h3>❤ Pontos de Vida</h3>
+        <div style="display:flex;align-items:baseline;gap:.42rem;margin-bottom:.3rem;">
+          <div class="hp-num" id="hpCurrent">—</div>
+          <div class="hp-max-label">/ <span id="hpMax">—</span></div>
+        </div>
+        <div class="hp-bar"><div class="hp-fill" id="hpFill" style="width:100%"></div></div>
+        <div style="display:flex;gap:.38rem;align-items:center;margin-bottom:.48rem;flex-wrap:wrap;">
+          <span style="font-size:.72rem;color:var(--text-dim)">HP Máx:</span>
+          <input type="number" id="hpMaxInput" value="10" style="width:52px;padding:.25rem;background:var(--bg);border:1px solid var(--border);color:var(--gold-light);font-family:'Crimson Pro',serif;font-size:.84rem;text-align:center;">
+          <button class="dmg-btn heal" onclick="setMaxHp()">Definir</button>
+        </div>
+        <div class="combat-controls">
+          <input type="number" id="hpDelta" value="0" min="0">
+          <button class="dmg-btn hurt" onclick="changeHp(-1)">— Dano</button>
+          <button class="dmg-btn heal" onclick="changeHp(1)">+ Cura</button>
+        </div>
+      </div>
+      <div class="combat-box">
+        <h3>⚡ Iniciativa</h3>
+        <div class="add-init">
+          <input type="text" id="initName" placeholder="Nome...">
+          <input type="number" id="initVal" placeholder="Rol" style="width:52px;">
+          <button onclick="addInitiative()">+</button>
+          <button onclick="clearInit()" style="border-color:var(--red);color:var(--red-light);">✕</button>
+        </div>
+        <div class="initiative-list" id="initList"></div>
+        <button class="roll-attrs-btn" onclick="rollInitiative()" style="width:100%;margin-top:.55rem;">🎲 Rolar d20</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="tab-notas" class="tab">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:.85rem;">
+      <p class="section-title" style="margin:0">Notas</p>
+      <button class="save-btn" onclick="saveNotes()">💾 Salvar</button>
+    </div>
+    <textarea class="notes-area" id="notesArea" placeholder="Anote eventos, NPCs, tesouros, missões..."></textarea>
+  </div>
+</div>
+
+<!-- MODAL MESTRE -->
+<div class="modal-overlay" id="modal-edicao" style="display:none" onclick="fecharModal(event)">
+  <div class="modal-box" onclick="event.stopPropagation()">
+    <h2 id="modal-titulo">Editando Personagem</h2>
+    <div class="char-form">
+      <div class="form-row">
+        <div class="field"><label>Nome</label><input type="text" id="m-charName"></div>
+        <div class="field"><label>Raça</label><select id="m-charRace"><option value="">—</option><option>Humano</option><option>Elfo</option><option>Anão</option><option>Halfling</option><option>Gnomo</option><option>Meio-Elfo</option><option>Meio-Orc</option><option>Tiefling</option><option>Draconato</option></select></div>
+      </div>
+      <div class="form-row">
+        <div class="field"><label>Classe</label><select id="m-charClass"><option value="">—</option><option>Bárbaro</option><option>Bardo</option><option>Clérigo</option><option>Druida</option><option>Guerreiro</option><option>Ladino</option><option>Mago</option><option>Monge</option><option>Paladino</option><option>Patrulheiro</option><option>Feiticeiro</option><option>Bruxo</option></select></div>
+        <div class="field"><label>Nível</label><input type="number" id="m-charLevel" min="1" max="20"></div>
+      </div>
+      <div class="attrs-grid" id="m-attrsGrid"></div>
+      <div class="field"><label>Traços</label><textarea id="m-charTraits" style="min-height:48px"></textarea></div>
+    </div>
+    <div class="modal-actions">
+      <button class="clear-btn" onclick="document.getElementById('modal-edicao').style.display='none'">Cancelar</button>
+      <button class="save-btn" onclick="salvarEdicaoMestre()">💾 Salvar</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const API = window.location.origin;
+const $ = id => document.getElementById(id);
+const ATTRS = ['FOR','DES','CON','INT','SAB','CAR'];
+const AFULL = ['Força','Destreza','Constituição','Inteligência','Sabedoria','Carisma'];
+
+let token = localStorage.getItem('rpg_token');
+let currentUsername = localStorage.getItem('rpg_username');
+let currentSala = null, currentRole = null, charData = null;
+let rollHistory = [], hpMax = 10, hpCurrent = 10, initiativeList = [];
+let editandoUsername = null;
+
+function toast(msg){
+  const t=$('toast');t.textContent=msg;t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),2300);
+}
+
+async function apiFetch(path, opts={}) {
+  const headers = { 'Content-Type':'application/json' };
+  if (token) headers['Authorization'] = 'Bearer ' + token;
+  const res = await fetch(API+path, { headers, ...opts });
+  if (!res.ok) { const e=await res.json().catch(()=>({})); throw new Error(e.erro||`HTTP ${res.status}`); }
+  return res.json();
+}
+
+// ── TELA INICIAL ──
+function mostrarTela(id) {
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('ativo'));
+  const el=$(id);
+  if(el){ el.classList.add('ativo'); }
+  if(id==='app') { const a=$('app'); a.style.display='flex'; a.style.flexDirection='column'; }
+  else { const a=$('app'); a.style.display='none'; }
+}
+
+// Verifica token salvo ao carregar
+window.addEventListener('load', async () => {
+  if (token && currentUsername) {
+    try {
+      await apiFetch('/auth/verificar', {method:'POST', body:JSON.stringify({token})});
+      $('lobby-username').textContent = currentUsername;
+      mostrarTela('tela-lobby');
+      carregarMinhasSalas();
+    } catch(e) {
+      localStorage.removeItem('rpg_token');
+      localStorage.removeItem('rpg_username');
+      token = null; currentUsername = null;
+      mostrarTela('tela-auth');
+    }
+  } else {
+    mostrarTela('tela-auth');
+  }
+});
+
+// ── AUTH ──
+function authTab(tipo) {
+  document.querySelectorAll('.auth-tab').forEach(t=>t.classList.remove('ativo'));
+  document.querySelectorAll('.auth-form').forEach(f=>f.classList.remove('ativo'));
+  event.target.classList.add('ativo');
+  $('form-'+tipo).classList.add('ativo');
+}
+
+async function fazerLogin() {
+  const username=$('login-user').value.trim(), senha=$('login-senha').value;
+  $('login-erro').textContent='';
+  if(!username||!senha){$('login-erro').textContent='Preencha todos os campos.';return;}
+  try {
+    const data = await apiFetch('/auth/login',{method:'POST',body:JSON.stringify({username,senha})});
+    token=data.token; currentUsername=data.username;
+    localStorage.setItem('rpg_token',token);
+    localStorage.setItem('rpg_username',currentUsername);
+    $('lobby-username').textContent=currentUsername;
+    mostrarTela('tela-lobby');
+    carregarMinhasSalas();
+  } catch(e){ $('login-erro').textContent=e.message; }
+}
+
+async function fazerCadastro() {
+  const username=$('cad-user').value.trim(), senha=$('cad-senha').value, confirm=$('cad-confirm').value;
+  $('cad-erro').textContent='';
+  if(!username||!senha||!confirm){$('cad-erro').textContent='Preencha todos os campos.';return;}
+  if(senha!==confirm){$('cad-erro').textContent='As senhas não coincidem.';return;}
+  try {
+    const data = await apiFetch('/auth/cadastro',{method:'POST',body:JSON.stringify({username,senha})});
+    token=data.token; currentUsername=data.username;
+    localStorage.setItem('rpg_token',token);
+    localStorage.setItem('rpg_username',currentUsername);
+    $('lobby-username').textContent=currentUsername;
+    mostrarTela('tela-lobby');
+    carregarMinhasSalas();
+    toast('Conta criada! Bem-vindo!');
+  } catch(e){ $('cad-erro').textContent=e.message; }
+}
+
+async function fazerLogout() {
+  await apiFetch('/auth/logout',{method:'POST',body:JSON.stringify({token})}).catch(()=>{});
+  localStorage.removeItem('rpg_token'); localStorage.removeItem('rpg_username');
+  token=null; currentUsername=null; currentSala=null;
+  mostrarTela('tela-auth');
+}
+
+// ── LOBBY ──
+function mostrarLobbyForm(tipo) {
+  document.querySelectorAll('.lobby-form').forEach(f=>f.classList.remove('ativo'));
+  $('lobby-form-'+tipo).classList.add('ativo');
+}
+
+async function carregarMinhasSalas() {
+  try {
+    const salas = await apiFetch('/salas/minhas');
+    const wrap=$('minhas-salas-wrap'), lista=$('minhas-salas-lista');
+    if(!salas.length){wrap.style.display='none';return;}
+    wrap.style.display='block';
+    lista.innerHTML=salas.map(s=>`
+      <div class="sala-item" onclick="entrarSalaDireta('${s.codigo}')">
+        <div>
+          <div class="sala-item-nome">${s.nome}</div>
+          <div class="sala-item-info">Código: ${s.codigo}</div>
+        </div>
+        <span class="sala-item-badge ${s.role==='mestre'?'badge-mestre':'badge-jogador'}">${s.role==='mestre'?'👑 Mestre':'⚔ Jogador'}</span>
+      </div>`).join('');
+  } catch(e){}
+}
+
+async function entrarSalaDireta(codigo) {
+  // Entra direto sem pedir senha (já é membro)
+  try {
+    const salaInfo = await apiFetch('/salas/'+codigo);
+    const jogRow = (await apiFetch('/salas/'+codigo)).jogadores?.find(j=>j.username===currentUsername);
+    const role = jogRow?.role || 'jogador';
+    currentSala = salaInfo; currentRole = role;
+    iniciarApp();
+  } catch(e){ toast('⚠ '+e.message); }
+}
+
+async function criarSala() {
+  const nome=$('criar-nome').value.trim(), senha=$('criar-senha').value;
+  $('criar-erro').textContent='';
+  if(!nome||!senha){$('criar-erro').textContent='Preencha todos os campos.';return;}
+  try {
+    const {sala} = await apiFetch('/salas/criar',{method:'POST',body:JSON.stringify({token,nome,senha})});
+    currentSala=sala; currentRole='mestre';
+    iniciarApp();
+    toast(`Sala criada! Código: ${sala.codigo}`);
+  } catch(e){ $('criar-erro').textContent=e.message; }
+}
+
+async function entrarSala() {
+  const codigo=$('entrar-codigo').value.trim().toUpperCase(), senha=$('entrar-senha').value;
+  $('entrar-erro').textContent='';
+  if(!codigo||!senha){$('entrar-erro').textContent='Preencha todos os campos.';return;}
+  try {
+    const {sala,role} = await apiFetch('/salas/entrar',{method:'POST',body:JSON.stringify({token,codigo,senha})});
+    currentSala=sala; currentRole=role;
+    iniciarApp();
+  } catch(e){ $('entrar-erro').textContent=e.message; }
+}
+
+function iniciarApp() {
+  const isMestre = currentRole==='mestre';
+  $('badge-role').textContent = isMestre?'👑 Mestre':'⚔ Jogador';
+  $('badge-role').className = 'badge '+(isMestre?'mestre':'jogador');
+  $('badge-sala-nome').textContent = currentSala.nome;
+  $('badge-codigo').textContent = 'Código: '+currentSala.codigo;
+  if(isMestre){ $('painel-mestre').style.display='block'; }
+  else { $('btn-att-grupo').style.display='inline-block'; }
+  mostrarTela('app');
+  buildDiceGrid(); buildAttrsGrid(); updateHpDisplay(); renderInit();
+  loadCharFromAPI(); loadNotesFromAPI(); loadGrupo();
+}
+
+function voltarLobby() {
+  currentSala=null; currentRole=null; charData=null;
+  rollHistory=[]; initiativeList=[];
+  mostrarTela('tela-lobby');
+  carregarMinhasSalas();
+}
+
+// ── TABS ──
+function showTab(name,btn) {
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));
+  $('tab-'+name).classList.add('active'); if(btn)btn.classList.add('active');
+  if(name==='ficha') renderSheet();
+  if(name==='grupo') loadGrupo();
+}
+
+// ── DADOS ──
+function buildDiceGrid(){
+  const g=$('diceGrid'); g.innerHTML='';
+  [4,6,8,10,12,20,100].forEach(d=>{
+    const b=document.createElement('button');
+    b.className='die-btn'; b.textContent='d'+d;
+    b.onclick=()=>rollDice(d,b); g.appendChild(b);
+  });
+}
+function rollDice(sides,btn){
+  const qty=Math.max(1,parseInt($('diceQty').value)||1), mod=parseInt($('diceMod').value)||0;
+  const rolls=Array.from({length:qty},()=>Math.floor(Math.random()*sides)+1);
+  const total=rolls.reduce((a,b)=>a+b,0)+mod;
+  btn.classList.add('dice-rolling'); setTimeout(()=>btn.classList.remove('dice-rolling'),520);
+  const label=`${qty}d${sides}${mod?(mod>0?' +'+mod:' '+mod):''}`;
+  $('rollSum').textContent=total; $('rollLabel').textContent=label;
+  let brk=rolls.join(' + '); if(mod)brk+=(mod>0?' + ':' ')+mod;
+  $('rollBreak').textContent=brk+' = '+total;
+  rollHistory.unshift({label,total,time:new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})});
+  if(rollHistory.length>15)rollHistory.pop();
+  $('rollHistory').innerHTML=rollHistory.map(h=>`<div class="hist-item"><span>${h.time} — ${h.label}</span><span>${h.total}</span></div>`).join('');
+}
+
+// ── PERSONAGEM ──
+function modStr(v){const m=Math.floor((v-10)/2);return(m>=0?'+':'')+m;}
+function buildAttrsGrid(p='',dados=null){
+  const g=$(p+'attrsGrid'); if(!g)return;
+  g.innerHTML=ATTRS.map((a,i)=>{
+    const val=dados?.[a]??charData?.atributos?.[a]??10;
+    return `<div class="attr-box"><label>${AFULL[i]}</label>
+      <div class="attr-val" id="${p}av_${a}">${val}</div>
+      <div class="attr-mod" id="${p}am_${a}">${modStr(val)}</div>
+      <div class="attr-controls">
+        <button onclick="changeAttr('${a}',-1,'${p}')">−</button>
+        <button onclick="changeAttr('${a}',1,'${p}')">+</button>
+      </div></div>`;
+  }).join('');
+}
+function changeAttr(a,d,p=''){
+  const el=$(p+'av_'+a), v=Math.max(1,Math.min(30,parseInt(el.textContent)+d));
+  el.textContent=v; $(p+'am_'+a).textContent=modStr(v);
+}
+function rollAllAttrs(){
+  ATTRS.forEach(a=>{
+    const r=Array.from({length:4},()=>Math.floor(Math.random()*6)+1).sort((x,y)=>y-x);
+    const v=r.slice(0,3).reduce((s,n)=>s+n,0);
+    $('av_'+a).textContent=v; $('am_'+a).textContent=modStr(v);
+  });
+  toast('Atributos rolados!');
+}
+function loadFormFromChar(){
+  if(!charData)return;
+  $('charName').value=charData.nome||''; $('charRace').value=charData.raca||'';
+  $('charClass').value=charData.classe||''; $('charLevel').value=charData.nivel||1;
+  $('charBG').value=charData.background||''; $('charLangs').value=charData.idiomas||'';
+  $('charAlign').value=charData.alinhamento||''; $('charTraits').value=charData.tracos||'';
+  const attrs=typeof charData.atributos==='string'?JSON.parse(charData.atributos):charData.atributos||{};
+  ATTRS.forEach(a=>{const el=$('av_'+a);if(el){el.textContent=attrs[a]??10;$('am_'+a).textContent=modStr(attrs[a]??10);}});
+}
+async function saveChar(usernameAlvo=null){
+  const p=usernameAlvo?'m-':'';
+  const data={
+    username_alvo:usernameAlvo||null,
+    nome:$(p?'m-charName':'charName').value.trim(),
+    raca:$(p?'m-charRace':'charRace').value,
+    classe:$(p?'m-charClass':'charClass').value,
+    nivel:parseInt($(p?'m-charLevel':'charLevel').value)||1,
+    background:$('charBG')?.value.trim()||'',
+    alinhamento:$('charAlign')?.value||'',
+    idiomas:$('charLangs')?.value.trim()||'',
+    tracos:$(p?'m-charTraits':'charTraits').value.trim(),
+    atributos:Object.fromEntries(ATTRS.map(a=>[a,parseInt($(p+'av_'+a).textContent)]))
+  };
+  if(!data.nome){toast('⚠ Digite um nome!');return;}
+  $('save-status').textContent='Salvando...';
+  try{
+    await apiFetch('/personagem/'+currentSala.codigo,{method:'POST',body:JSON.stringify(data)});
+    if(!usernameAlvo) charData={...charData,...data};
+    $('save-status').textContent='✔ Salvo!';
+    toast('✔ Personagem salvo!');
+    if(!usernameAlvo){
+      const con=data.atributos.CON, lv=data.nivel;
+      hpMax=hpCurrent=8+Math.floor((con-10)/2)+(lv-1)*(5+Math.floor((con-10)/2));
+      $('hpMaxInput').value=hpMax; updateHpDisplay();
+    }
+  }catch(e){$('save-status').textContent='⚠ Erro';toast('⚠ '+e.message);}
+  setTimeout(()=>$('save-status').textContent='',3500);
+}
+async function loadCharFromAPI(){
+  try{
+    const data=await apiFetch('/personagem/'+currentSala.codigo+'/'+encodeURIComponent(currentUsername));
+    charData=data; loadFormFromChar(); buildAttrsGrid();
+  }catch(e){}
+}
+function clearChar(){
+  ['charName','charBG','charLangs','charTraits'].forEach(id=>$(id).value='');
+  ['charRace','charClass','charAlign'].forEach(id=>$(id).selectedIndex=0);
+  $('charLevel').value=1;
+  ATTRS.forEach(a=>{$('av_'+a).textContent=10;$('am_'+a).textContent='+0';});
+}
+
+// ── FICHA ──
+function renderSheet(){
+  const el=$('charSheet');
+  if(!charData?.nome){el.innerHTML='<div class="no-char">Nenhum personagem salvo.</div>';return;}
+  const c=charData, attrs=typeof c.atributos==='string'?JSON.parse(c.atributos):c.atributos||{};
+  const pb=Math.ceil((c.nivel||1)/4)+1;
+  const hpM=8+Math.floor(((attrs.CON||10)-10)/2)+((c.nivel||1)-1)*(5+Math.floor(((attrs.CON||10)-10)/2));
+  el.innerHTML=`<div class="char-card">
+    <h2>${c.nome}</h2>
+    <div class="char-meta">${[c.raca,c.classe,'Nível '+(c.nivel||1),c.alinhamento,c.background].filter(Boolean).join(' · ')}</div>
+    <div class="stats-display">${ATTRS.map((a,i)=>`<div class="stat-pill"><div class="s-name">${AFULL[i].substring(0,3)}</div><div class="s-val">${attrs[a]??10}</div><div class="s-mod">${modStr(attrs[a]??10)}</div></div>`).join('')}</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:.55rem;margin-top:.75rem;">
+      <div style="padding:.48rem;background:var(--bg);border:1px solid var(--border);text-align:center;"><div style="font-size:.56rem;letter-spacing:.1em;color:var(--text-dim);text-transform:uppercase">CA</div><div style="font-family:'Cinzel Decorative',cursive;color:var(--gold);font-size:1.2rem">${10+Math.floor(((attrs.DES||10)-10)/2)}</div></div>
+      <div style="padding:.48rem;background:var(--bg);border:1px solid var(--border);text-align:center;"><div style="font-size:.56rem;letter-spacing:.1em;color:var(--text-dim);text-transform:uppercase">HP Máx</div><div style="font-family:'Cinzel Decorative',cursive;color:var(--red-light);font-size:1.2rem">${hpM}</div></div>
+      <div style="padding:.48rem;background:var(--bg);border:1px solid var(--border);text-align:center;"><div style="font-size:.56rem;letter-spacing:.1em;color:var(--text-dim);text-transform:uppercase">Prof.</div><div style="font-family:'Cinzel Decorative',cursive;color:var(--gold);font-size:1.2rem">+${pb}</div></div>
+    </div>
+    ${c.idiomas?`<div style="margin-top:.75rem;font-size:.8rem;color:var(--text-dim)"><em>Idiomas:</em> ${c.idiomas}</div>`:''}
+    ${c.tracos?`<div style="margin-top:.55rem;font-style:italic;color:var(--text-dim);font-size:.8rem;border-top:1px solid var(--border);padding-top:.55rem;">"${c.tracos}"</div>`:''}
+  </div>`;
+}
+
+// ── GRUPO ──
+async function loadGrupo(){
+  const el=$('partyGrid');
+  el.innerHTML='<div style="color:var(--text-dim);font-style:italic;grid-column:1/-1;text-align:center;padding:2rem">Carregando...</div>';
+  try{
+    const salaInfo=await apiFetch('/salas/'+currentSala.codigo);
+    if(currentRole==='mestre'){
+      $('jogadores-lista').innerHTML=(salaInfo.jogadores||[]).map(j=>`
+        <div class="jogador-item">
+          <span style="font-size:.88rem">${j.username}</span>
+          <span class="role-badge ${j.role==='mestre'?'role-mestre':'role-jogador'}">${j.role==='mestre'?'👑':'⚔'} ${j.role}</span>
+        </div>`).join('');
+    }
+    const lista=await apiFetch('/personagem/'+currentSala.codigo);
+    if(!lista.length){el.innerHTML='<div style="color:var(--text-dim);font-style:italic;grid-column:1/-1;text-align:center;padding:2rem">Nenhum personagem salvo ainda.</div>';return;}
+    el.innerHTML='';
+    lista.forEach(c=>{
+      const attrs=typeof c.atributos==='string'?JSON.parse(c.atributos):c.atributos||{};
+      const hpM=8+Math.floor(((attrs.CON||10)-10)/2)+((c.nivel||1)-1)*(5+Math.floor(((attrs.CON||10)-10)/2));
+      const card=document.createElement('div'); card.className='party-card';
+      const isMestre=currentRole==='mestre';
+      card.innerHTML=`<h3>${c.nome||'—'}</h3>
+        <div class="p-meta">${[c.raca,c.classe,'Nível '+(c.nivel||1)].filter(Boolean).join(' · ')}<br>👤 ${c.username}</div>
+        <div class="party-stats">
+          ${ATTRS.map(a=>`<div class="p-stat">${a}<span>${attrs[a]??'—'}</span></div>`).join('')}
+          <div class="p-stat">HP<span style="color:var(--red-light)">${hpM}</span></div>
+          <div class="p-stat">CA<span>${10+Math.floor(((attrs.DES||10)-10)/2)}</span></div>
+        </div>
+        ${isMestre?`<div class="card-actions">
+          <button class="edit-btn" onclick="abrirEdicaoMestre('${c.username}')">✏ Editar</button>
+          ${c.username!==currentSala.mestre?`<button class="kick-btn" onclick="expulsarJogador('${c.username}')">✕ Expulsar</button>`:''}
+        </div>`:''}`;
+      el.appendChild(card);
+    });
+  }catch(e){
+    el.innerHTML=`<div style="color:var(--red-light);grid-column:1/-1;text-align:center;padding:2rem">Erro: ${e.message}</div>`;
+  }
+}
+
+async function expulsarJogador(username){
+  if(!confirm(`Expulsar ${username}?`))return;
+  try{
+    await apiFetch(`/salas/${currentSala.codigo}/expulsar/${encodeURIComponent(username)}`,{method:'DELETE'});
+    toast(`${username} foi expulso!`); loadGrupo();
+  }catch(e){toast('⚠ '+e.message);}
+}
+
+async function encerrarSessao(){
+  if(!confirm('Encerrar a sessão para todos?'))return;
+  try{
+    await apiFetch(`/salas/${currentSala.codigo}/encerrar`,{method:'PATCH'});
+    toast('Sessão encerrada!');
+    setTimeout(()=>voltarLobby(),1500);
+  }catch(e){toast('⚠ '+e.message);}
+}
+
+// ── EDIÇÃO PELO MESTRE ──
+async function abrirEdicaoMestre(username){
+  editandoUsername=username;
+  $('modal-titulo').textContent=`Editando: ${username}`;
+  try{
+    const c=await apiFetch('/personagem/'+currentSala.codigo+'/'+encodeURIComponent(username));
+    const attrs=typeof c.atributos==='string'?JSON.parse(c.atributos):c.atributos||{};
+    $('m-charName').value=c.nome||''; $('m-charRace').value=c.raca||'';
+    $('m-charClass').value=c.classe||''; $('m-charLevel').value=c.nivel||1;
+    $('m-charTraits').value=c.tracos||'';
+    buildAttrsGrid('m-',attrs);
+  }catch(e){ $('m-charName').value=''; $('m-charLevel').value=1; buildAttrsGrid('m-'); }
+  $('modal-edicao').style.display='flex';
+}
+
+async function salvarEdicaoMestre(){
+  const data={
+    username_alvo:editandoUsername,
+    nome:$('m-charName').value.trim(), raca:$('m-charRace').value,
+    classe:$('m-charClass').value, nivel:parseInt($('m-charLevel').value)||1,
+    tracos:$('m-charTraits').value.trim(),
+    atributos:Object.fromEntries(ATTRS.map(a=>[a,parseInt($('m-av_'+a).textContent)]))
+  };
+  if(!data.nome){toast('⚠ Digite um nome!');return;}
+  try{
+    await apiFetch('/personagem/'+currentSala.codigo,{method:'POST',body:JSON.stringify(data)});
+    toast(`✔ Ficha de ${editandoUsername} salva!`);
+    $('modal-edicao').style.display='none';
+    loadGrupo();
+  }catch(e){toast('⚠ '+e.message);}
+}
+
+function fecharModal(e){if(e.target===e.currentTarget)$('modal-edicao').style.display='none';}
+
+// ── COMBATE ──
+function setMaxHp(){hpMax=parseInt($('hpMaxInput').value)||10;hpCurrent=hpMax;updateHpDisplay();}
+function changeHp(dir){
+  const d=parseInt($('hpDelta').value)||0;
+  hpCurrent=Math.max(0,Math.min(hpMax,hpCurrent+dir*d));
+  updateHpDisplay(); if(hpCurrent===0)toast('💀 Pontos de vida zerados!');
+}
+function updateHpDisplay(){
+  $('hpCurrent').textContent=hpCurrent; $('hpMax').textContent=hpMax;
+  const pct=hpMax>0?(hpCurrent/hpMax*100):0;
+  $('hpFill').style.width=pct+'%';
+  $('hpFill').style.background=pct>50?'linear-gradient(to right,#8b1a1a,#c44)':pct>25?'linear-gradient(to right,#7a5a18,#c8952a)':'#8b1a1a';
+}
+function addInitiative(){
+  const name=$('initName').value.trim(), val=parseInt($('initVal').value);
+  if(!name||isNaN(val)){toast('Preencha nome e valor');return;}
+  initiativeList.push({name,val}); initiativeList.sort((a,b)=>b.val-a.val);
+  $('initName').value=''; $('initVal').value=''; renderInit();
+}
+function rollInitiative(){
+  const name=$('initName').value.trim()||(charData?.nome||currentUsername);
+  const roll=Math.floor(Math.random()*20)+1;
+  const attrs=typeof charData?.atributos==='string'?JSON.parse(charData.atributos):charData?.atributos||{};
+  const mod=Math.floor(((attrs.DES||10)-10)/2);
+  $('initVal').value=roll+mod; $('initName').value=name;
+  toast(`d20: ${roll}${mod?' +'+mod:''} = ${roll+mod}`);
+}
+function clearInit(){initiativeList=[];renderInit();}
+function renderInit(){
+  const el=$('initList');
+  if(!initiativeList.length){el.innerHTML='<div style="color:var(--text-dim);font-style:italic;font-size:.8rem;text-align:center;padding:.65rem">Nenhum combatente</div>';return;}
+  el.innerHTML=initiativeList.map((item,i)=>`
+    <div class="init-item">
+      <span class="${i===0?'init-first':''}">${i===0?'▶ ':''}${item.name}</span>
+      <span style="color:var(--gold);font-family:'Cinzel Decorative',cursive;font-size:.75rem">${item.val}</span>
+    </div>`).join('');
+}
+
+// ── NOTAS ──
+async function loadNotesFromAPI(){
+  try{const d=await apiFetch('/notas/'+currentSala.codigo+'/'+encodeURIComponent(currentUsername));$('notesArea').value=d.texto||'';}catch(e){}
+}
+async function saveNotes(){
+  try{await apiFetch('/notas/'+currentSala.codigo+'/'+encodeURIComponent(currentUsername),{method:'POST',body:JSON.stringify({texto:$('notesArea').value})});toast('Notas salvas!');}
+  catch(e){toast('⚠ '+e.message);}
+}
+let _nt;
+$('notesArea').addEventListener('input',()=>{clearTimeout(_nt);_nt=setTimeout(saveNotes,2000);});
+
+// Tecla Enter nos forms de auth
+['login-user','login-senha'].forEach(id=>$(id)?.addEventListener('keydown',e=>{if(e.key==='Enter')fazerLogin();}));
+['cad-user','cad-senha','cad-confirm'].forEach(id=>$(id)?.addEventListener('keydown',e=>{if(e.key==='Enter')fazerCadastro();}));
+['criar-nome','criar-senha'].forEach(id=>$(id)?.addEventListener('keydown',e=>{if(e.key==='Enter')criarSala();}));
+['entrar-codigo','entrar-senha'].forEach(id=>$(id)?.addEventListener('keydown',e=>{if(e.key==='Enter')entrarSala();}));
+
+Object.assign(window,{authTab,fazerLogin,fazerCadastro,fazerLogout,mostrarLobbyForm,
+  criarSala,entrarSala,voltarLobby,showTab,rollAllAttrs,saveChar,clearChar,changeAttr,
+  setMaxHp,changeHp,addInitiative,rollInitiative,clearInit,saveNotes,loadGrupo,
+  expulsarJogador,encerrarSessao,abrirEdicaoMestre,salvarEdicaoMestre,fecharModal});
+</script>
+</body>
+</html>
